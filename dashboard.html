@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-Relief Control Panel - Live Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0a0e1a;
+            --secondary-bg: #0f1729;
+            --accent-cyan: #00f0ff;
+            --accent-purple: #9d4edd;
+            --accent-pink: #ff006e;
+            --text-primary: #e8f4f8;
+            --text-secondary: #8b9dc3;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --error: #ff0055;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(15, 23, 41, 0.8), rgba(15, 23, 41, 0.4));
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .card h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-cyan);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status.online {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status.offline {
+            background: rgba(255, 0, 85, 0.2);
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin: 0.5rem 0.5rem 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 240, 255, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .output {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 240, 255, 0.3);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 8px;
+            padding: 0.8rem;
+            color: var(--text-primary);
+            font-family: 'Exo 2', sans-serif;
+            margin: 0.5rem 0;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        label {
+            display: block;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .checkpoint-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .checkpoint-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        .checkpoint-item.closed {
+            border-left-color: var(--error);
+        }
+
+        .checkpoint-item.partial {
+            border-left-color: var(--warning);
+        }
+
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .success-msg {
+            color: var(--success);
+        }
+
+        .error-msg {
+            color: var(--error);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="margin-bottom: 1rem;">
+            <a href="index.html" style="color: var(--accent-cyan); text-decoration: none; font-size: 0.9rem;">
+                ← Back to Main Website
+            </a>
+        </div>
+        
+        <h1>🇵🇸 Q-RELIEF Control Panel</h1>
+        <p class="subtitle">Live Backend Testing & Algorithm Demonstration</p>
+
+        <div class="grid">
+            <div class="card">
+                <h2>🔌 System Status</h2>
+                <div class="metric">
+                    <span class="metric-label">Backend API</span>
+                    <span class="status offline" id="apiStatus">Checking...</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">AI Engine</span>
+                    <span class="metric-value" id="aiStatus">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Quantum Optimizer</span>
+                    <span class="metric-value" id="quantumStatus">--</span>
+                </div>
+                <button class="btn" onclick="checkHealth()">🔄 Refresh Status</button>
+            </div>
+
+            <div class="card">
+                <h2>📊 Live Statistics</h2>
+                <div class="metric">
+                    <span class="metric-label">Total Checkpoints</span>
+                    <span class="metric-value" id="totalCheckpoints">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Open Checkpoints</span>
+                    <span class="metric-value" id="openCheckpoints">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Avg Wait Time</span>
+                    <span class="metric-value" id="avgWaitTime">--</span>
+                </div>
+                <button class="btn" onclick="loadCheckpoints()">📍 Load Checkpoints</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🗺️ Palestinian Checkpoints (Live Data)</h2>
+            
+            <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                <h3 style="color: var(--accent-purple); font-size: 1rem; margin-bottom: 0.5rem;">➕ Add New Checkpoint</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
+                    <input type="text" id="newCheckpointName" placeholder="Checkpoint name (e.g., Zatara)" style="margin: 0;">
+                    <input type="text" id="newCheckpointRegion" placeholder="Region (e.g., Nablus)" style="margin: 0;">
+                    <input type="number" step="0.0001" id="newCheckpointLat" placeholder="Latitude (e.g., 32.0833)" style="margin: 0;">
+                    <input type="number" step="0.0001" id="newCheckpointLon" placeholder="Longitude (e.g., 35.1667)" style="margin: 0;">
+                    <select id="newCheckpointStatus" style="margin: 0;">
+                        <option value="open">Open</option>
+                        <option value="closed">Closed</option>
+                        <option value="partial">Partial</option>
+                        <option value="restricted">Restricted</option>
+                    </select>
+                    <input type="number" id="newCheckpointWait" placeholder="Wait time (minutes)" style="margin: 0;">
+                </div>
+                <button class="btn" onclick="addCheckpoint()" style="margin-top: 0.5rem;">➕ Add Checkpoint</button>
+            </div>
+            
+            <div class="checkpoint-list" id="checkpointList">
+                <p style="color: var(--text-secondary);">Click "Load Checkpoints" to view real checkpoint data...</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🤖 AI Prediction Engine - Test</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                Test the AI prediction algorithm for aid requirements
+            </p>
+            
+            <label>Location Name:</label>
+            <input type="text" id="aiLocationName" value="Jenin Refugee Camp" placeholder="e.g., Jenin Refugee Camp">
+            
+            <label>Population:</label>
+            <input type="number" id="aiPopulation" value="12000" placeholder="e.g., 12000">
+            
+            <label>Conflict Intensity (1-10):</label>
+            <input type="number" id="aiConflict" value="8" min="1" max="10">
+            
+            <button class="btn" onclick="testAIPrediction()">🧠 Run AI Prediction</button>
+            
+            <div class="output" id="aiOutput" style="display: none;"></div>
+        </div>
+
+        <div class="card">
+            <h2>⚛️ Quantum Route Optimizer - Test</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                Use quantum computing to optimize delivery routes through checkpoints
+            </p>
+            
+            <label>Select Delivery Points:</label>
+            <select id="routePreset" onchange="updateRoutePreview()">
+                <option value="jenin-nablus">Jenin → Nablus → Ramallah</option>
+                <option value="hebron-bethlehem">Hebron → Bethlehem → Jerusalem</option>
+                <option value="gaza-full">Gaza City → Khan Younis → Rafah</option>
+                <option value="custom">Custom (edit below)</option>
+            </select>
+            
+            <label>Delivery Points (JSON):</label>
+            <textarea id="deliveryPoints" rows="10" style="font-family: monospace;">[
+  {
+    "name": "Jenin Refugee Camp",
+    "coordinates": [32.4600, 35.3000],
+    "required_capacity": 500
+  },
+  {
+    "name": "Nablus Old City",
+    "coordinates": [32.2211, 35.2544],
+    "required_capacity": 300
+  },
+  {
+    "name": "Ramallah Center",
+    "coordinates": [31.9000, 35.2000],
+    "required_capacity": 400
+  }
+]</textarea>
+            
+            <label>Vehicle Capacity (kg):</label>
+            <input type="number" id="vehicleCapacity" value="1000" min="100">
+            
+            <button class="btn" onclick="runQuantumOptimization()">⚛️ Run Quantum Optimization</button>
+            <button class="btn" style="background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));" onclick="visualizeRoute()">🗺️ Visualize Route</button>
+            
+            <div class="output" id="quantumOutput" style="display: none;"></div>
+        </div>
+
+        <div class="card">
+            <h2>🚀 Create Aid Mission</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                Create a full aid distribution mission (combines AI + Quantum)
+            </p>
+            
+            <label>Mission Name:</label>
+            <input type="text" id="missionName" value="Emergency Food Distribution - North West Bank" placeholder="Mission name">
+            
+            <label>Aid Type:</label>
+            <select id="aidType">
+                <option value="food">Food Supplies</option>
+                <option value="medical">Medical Supplies</option>
+                <option value="water">Water</option>
+                <option value="shelter">Shelter Materials</option>
+                <option value="mixed">Mixed Aid Package</option>
+            </select>
+            
+            <label>Priority:</label>
+            <select id="priority">
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+            
+            <button class="btn" onclick="createMission()">🚀 Create Mission</button>
+            
+            <div class="output" id="missionOutput" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                
+                document.getElementById('apiStatus').textContent = data.status === 'online' ? 'Online' : 'Offline';
+                document.getElementById('apiStatus').className = data.status === 'online' ? 'status online' : 'status offline';
+                document.getElementById('aiStatus').textContent = '✓ Ready';
+                document.getElementById('quantumStatus').textContent = '✓ Ready';
+                
+                loadCheckpoints();
+            } catch (error) {
+                document.getElementById('apiStatus').textContent = 'Offline';
+                document.getElementById('apiStatus').className = 'status offline';
+                document.getElementById('aiStatus').textContent = '✗ Error';
+                document.getElementById('quantumStatus').textContent = '✗ Error';
+                alert('⚠️ Cannot connect to backend!\n\nMake sure backend is running:\npython app.py');
+            }
+        }
+
+        async function loadCheckpoints() {
+            try {
+                const response = await fetch(`${API_URL}/checkpoints`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const checkpoints = data.data;
+                    document.getElementById('totalCheckpoints').textContent = checkpoints.length;
+                    
+                    const openCount = checkpoints.filter(cp => cp.status === 'open').length;
+                    document.getElementById('openCheckpoints').textContent = openCount;
+                    
+                    const avgWait = checkpoints
+                        .filter(cp => cp.wait_time_minutes)
+                        .reduce((sum, cp) => sum + cp.wait_time_minutes, 0) / openCount;
+                    document.getElementById('avgWaitTime').textContent = Math.round(avgWait) + ' min';
+                    
+                    const list = document.getElementById('checkpointList');
+                    list.innerHTML = checkpoints.map(cp => `
+                        <div class="checkpoint-item ${cp.status}">
+                            <strong>${cp.name}</strong> (${cp.region})<br>
+                            <small>Status: ${cp.status.toUpperCase()} | Wait: ${cp.wait_time_minutes || 'N/A'} min | Type: ${cp.type}</small><br>
+                            <small style="color: var(--text-secondary);">Coordinates: ${cp.coordinates[0].toFixed(4)}, ${cp.coordinates[1].toFixed(4)}</small>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading checkpoints:', error);
+            }
+        }
+
+        async function addCheckpoint() {
+            const name = document.getElementById('newCheckpointName').value;
+            const region = document.getElementById('newCheckpointRegion').value;
+            const lat = parseFloat(document.getElementById('newCheckpointLat').value);
+            const lon = parseFloat(document.getElementById('newCheckpointLon').value);
+            const status = document.getElementById('newCheckpointStatus').value;
+            const waitTime = parseInt(document.getElementById('newCheckpointWait').value) || null;
+
+            if (!name || !region || !lat || !lon) {
+                alert('⚠️ Please fill in all required fields:\n- Checkpoint name\n- Region\n- Latitude\n- Longitude');
+                return;
+            }
+
+            if (lat < 29 || lat > 34 || lon < 34 || lon > 36) {
+                alert('⚠️ Coordinates seem incorrect for Palestine region!\n\nPalestine coordinates range:\nLatitude: 29-34\nLongitude: 34-36');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/checkpoints/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        checkpoint_id: 'CP' + String(Math.floor(Math.random() * 900) + 100).padStart(3, '0'),
+                        name: name,
+                        region: region,
+                        coordinates: [lat, lon],
+                        status: status,
+                        wait_time: waitTime
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`✅ Checkpoint "${name}" added successfully!`);
+                    
+                    document.getElementById('newCheckpointName').value = '';
+                    document.getElementById('newCheckpointRegion').value = '';
+                    document.getElementById('newCheckpointLat').value = '';
+                    document.getElementById('newCheckpointLon').value = '';
+                    document.getElementById('newCheckpointWait').value = '';
+                    
+                    loadCheckpoints();
+                } else {
+                    alert('⚠️ Error adding checkpoint. Please try again.');
+                }
+            } catch (error) {
+                alert('❌ Failed to add checkpoint!\n\nMake sure backend is running.');
+                console.error('Error adding checkpoint:', error);
+            }
+        }
+
+        async function testAIPrediction() {
+            const output = document.getElementById('aiOutput');
+            output.style.display = 'block';
+            output.innerHTML = '<div class="loading"></div> Running AI prediction...';
+            
+            const location = {
+                name: document.getElementById('aiLocationName').value,
+                coordinates: [32.4600, 35.3000],
+                population: parseInt(document.getElementById('aiPopulation').value),
+                conflict_intensity: parseInt(document.getElementById('aiConflict').value)
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/ai/predict-needs`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ location, historical_data: [] })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const pred = data.predictions;
+                    output.innerHTML = `
+                        <div class="success-msg">✓ AI Prediction Complete!</div>
+                        <pre>${JSON.stringify(pred, null, 2)}</pre>
+                        <hr style="border-color: rgba(0,240,255,0.2); margin: 1rem 0;">
+                        <strong>Summary:</strong><br>
+                        • Food Required: ${pred.food_kg} kg<br>
+                        • Water Required: ${pred.water_liters} liters<br>
+                        • Medical Kits: ${pred.medical_supplies}<br>
+                        • Shelter Materials: ${pred.shelter_materials}<br>
+                        • Urgency Level: ${pred.urgency_level}/10<br>
+                        • Confidence: ${(pred.confidence * 100).toFixed(0)}%
+                    `;
+                } else {
+                    output.innerHTML = `<div class="error-msg">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                output.innerHTML = `<div class="error-msg">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function runQuantumOptimization() {
+            const output = document.getElementById('quantumOutput');
+            output.style.display = 'block';
+            output.innerHTML = '<div class="loading"></div> Running quantum optimization... (This may take 30-60 seconds)';
+            
+            try {
+                const deliveryPoints = JSON.parse(document.getElementById('deliveryPoints').value);
+                const vehicleCapacity = parseInt(document.getElementById('vehicleCapacity').value);
+                
+                const response = await fetch(`${API_URL}/quantum/optimize-route`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ delivery_points: deliveryPoints, vehicle_capacity: vehicleCapacity })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const routes = data.routes;
+                    output.innerHTML = `
+                        <div class="success-msg">✓ Quantum Optimization Complete!</div>
+                        <pre>${JSON.stringify(routes, null, 2)}</pre>
+                        <hr style="border-color: rgba(0,240,255,0.2); margin: 1rem 0;">
+                        <strong>Optimization Results:</strong><br>
+                        • Total Vehicles: ${routes.routes.length}<br>
+                        • Total Distance: ${routes.total_distance_km.toFixed(2)} km<br>
+                        • Total Time: ${routes.total_time_hours.toFixed(2)} hours<br>
+                        • Calculation Time: ${routes.calculation_time_ms} ms<br>
+                        • Method: ${routes.optimization_method}
+                    `;
+                } else {
+                    output.innerHTML = `<div class="error-msg">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                output.innerHTML = `<div class="error-msg">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function createMission() {
+            const output = document.getElementById('missionOutput');
+            output.style.display = 'block';
+            output.innerHTML = '<div class="loading"></div> Creating mission...';
+            
+            try {
+                const deliveryPoints = JSON.parse(document.getElementById('deliveryPoints').value);
+                
+                const mission = {
+                    name: document.getElementById('missionName').value,
+                    delivery_points: deliveryPoints,
+                    aid_type: document.getElementById('aidType').value,
+                    priority: document.getElementById('priority').value
+                };
+                
+                const response = await fetch(`${API_URL}/missions/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(mission)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    output.innerHTML = `
+                        <div class="success-msg">✓ Mission Created Successfully!</div>
+                        <pre>${JSON.stringify(data.mission, null, 2)}</pre>
+                        <hr style="border-color: rgba(0,240,255,0.2); margin: 1rem 0;">
+                        <strong>Mission ID:</strong> ${data.mission.mission_id}<br>
+                        <strong>Status:</strong> ${data.mission.status}<br>
+                        <strong>Routes Generated:</strong> ${data.mission.routes?.routes?.length || 0}
+                    `;
+                } else {
+                    output.innerHTML = `<div class="error-msg">Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                output.innerHTML = `<div class="error-msg">Error: ${error.message}</div>`;
+            }
+        }
+
+        function updateRoutePreview() {
+            const preset = document.getElementById('routePreset').value;
+            const presets = {
+                'jenin-nablus': `[
+  {
+    "name": "Jenin Refugee Camp",
+    "coordinates": [32.4600, 35.3000],
+    "required_capacity": 500
+  },
+  {
+    "name": "Nablus Old City",
+    "coordinates": [32.2211, 35.2544],
+    "required_capacity": 300
+  },
+  {
+    "name": "Ramallah Center",
+    "coordinates": [31.9000, 35.2000],
+    "required_capacity": 400
+  }
+]`,
+                'hebron-bethlehem': `[
+  {
+    "name": "Hebron Old City",
+    "coordinates": [31.5300, 35.0950],
+    "required_capacity": 600
+  },
+  {
+    "name": "Bethlehem",
+    "coordinates": [31.7054, 35.2024],
+    "required_capacity": 400
+  }
+]`,
+                'gaza-full': `[
+  {
+    "name": "Gaza City",
+    "coordinates": [31.5, 34.466667],
+    "required_capacity": 800
+  },
+  {
+    "name": "Khan Younis",
+    "coordinates": [31.346389, 34.306389],
+    "required_capacity": 500
+  },
+  {
+    "name": "Rafah",
+    "coordinates": [31.2858, 34.2453],
+    "required_capacity": 400
+  }
+]`
+            };
+            
+            if (preset !== 'custom') {
+                document.getElementById('deliveryPoints').value = presets[preset];
+            }
+        }
+
+        function visualizeRoute() {
+            alert('🗺️ Route visualization would show an interactive map here!\n\nIn full version, this would display:\n• Delivery points on map\n• Optimized routes\n• Checkpoint locations\n• Estimated times');
+        }
+
+        window.addEventListener('load', checkHealth);
+    </script>
+</body>
+</html>
